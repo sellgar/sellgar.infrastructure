@@ -25,12 +25,14 @@ Traefik. Применять его после готовности публич�
 
 | Служба | Адрес на хосте | Service в `sellgar-dev` |
 | --- | --- | --- |
-| `sellgar-postgresql-tunnel` | `127.0.0.1:15432` | `postgresql-rw:5432` |
+| `sellgar-postgresql-tunnel` | `localhost:15432` (IPv4 и IPv6) | `postgresql-rw:5432` |
 | `sellgar-rabbitmq-ui-tunnel` | `http://127.0.0.1:15674` | `rabbitmq:15672` |
 | `sellgar-admin-gateway-tunnel` | `http://127.0.0.1:4020` | `admin-gateway:8080` |
 | `sellgar-client-gateway-tunnel` | `http://127.0.0.1:4030` | `client-gateway:8080` |
 
-Туннели слушают только loopback. При обрыве соединения, перезапуске pod или
+Туннели слушают только loopback. PostgreSQL принимает подключения на `127.0.0.1`
+и `::1`, чтобы адрес `localhost` работал независимо от выбора семейства IP клиентом.
+При обрыве соединения, перезапуске pod или
 недоступности VM процесс перезапускается через 5 секунд и выбирает актуальный pod.
 Пока VM выключена, службы повторяют подключение; саму VM они не запускают.
 Уже оборванное JDBC-соединение нужно подключить повторно. Остановка watcher
