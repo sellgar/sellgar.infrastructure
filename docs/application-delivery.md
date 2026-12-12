@@ -23,6 +23,7 @@
 | Cart | cart-service | да |
 | Order | order-service | да |
 | Payment (тестовая интеграция) | payment-service | да |
+| OTP | otp-service | да |
 | File | file-service | да |
 | Socket gateway | socket-gateway | да: события и cursors в PostgreSQL |
 | Media | media-service | нет |

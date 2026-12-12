@@ -46,7 +46,7 @@ Ansible и CI его не вызывают.
 
 ## Доставка приложений
 
-Все 14 dev-приложений используют [общий CI-контракт](docs/application-delivery.md):
+Dev-приложения используют [общий CI-контракт](docs/application-delivery.md):
 unit → build → publish → migrate → deploy. Для приложений без БД migrate отсутствует.
 Юнит-тесты обязательны до сборки; компонентная job пока не включена.
 Unit/build/publish работают на GitHub, migrate/deploy — на одном общем runner `sellgar-dev`.
@@ -58,6 +58,7 @@ Prod promotion выполняется вручную с проверенным d
 Order/Payment развёрнуты с отдельными БД/ролями и проверены в dev; Payment использует
 тестовый адаптер. Порядок включения, CI и runtime evidence —
 [checkout-services.md](docs/checkout-services.md).
+OTP подключается тем же механизмом: [otp-service.md](docs/otp-service.md).
 
 ## Доступ
 

@@ -56,6 +56,12 @@ spec:
       superuser: false
       passwordSecret:
         name: payment-database
+    - name: otp_srv
+      ensure: present
+      login: true
+      superuser: false
+      passwordSecret:
+        name: otp-database
   bootstrap:
     initdb:
       database: socket_srv

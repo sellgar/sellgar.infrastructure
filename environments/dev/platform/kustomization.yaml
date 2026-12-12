@@ -12,6 +12,7 @@ resources:
 - cart-database.yaml
 - order-database.yaml
 - payment-database.yaml
+- otp-database.yaml
 - file-database.yaml
 - letsencrypt-issuer.yaml
 - website-certificate.yaml
