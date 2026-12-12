@@ -34,8 +34,10 @@
 
 Order (`order-service`) и Payment (`payment-service`) добавлены 28 ноября 2026:
 полный CI успешен, отдельные миграции применены, обе реплики готовы в dev.
-Теперь подтверждены 14 приложений. Доступы/БД и evidence первого rollout:
+Доступы/БД и evidence первого rollout:
 [checkout-services.md](checkout-services.md).
+OTP добавлен 13 декабря 2026: полный dev CI, миграция, readiness и RMQ проверены.
+Теперь подтверждены 15 приложений: [otp-service.md](otp-service.md).
 
 Build, tests и publication работают на GitHub-hosted runners. Каждый репозиторий
 имеет Docker targets `application` и `tests`; только приложения с БД имеют `migration`.

@@ -58,7 +58,7 @@ Prod promotion выполняется вручную с проверенным d
 Order/Payment развёрнуты с отдельными БД/ролями и проверены в dev; Payment использует
 тестовый адаптер. Порядок включения, CI и runtime evidence —
 [checkout-services.md](docs/checkout-services.md).
-OTP подключается тем же механизмом: [otp-service.md](docs/otp-service.md).
+OTP развёрнут и проверен в dev тем же механизмом: [otp-service.md](docs/otp-service.md).
 
 ## Доступ
 

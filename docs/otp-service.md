@@ -38,3 +38,27 @@ Kustomize render, Ansible syntax/check и actionlint.
 
 Prod values пока не заполнены, как у остальных сервисов. Стандартный ручной
 production workflow сохранён; готовность dev не означает готовность prod.
+
+## Первый dev rollout, 2026-12-13
+
+- Ansible check/apply создал два отсутствующих Secrets, changed=2, failed=0.
+  В PostgreSQL подключённой dev-ВМ на момент проверки `otp_srv` отсутствовала.
+  CNPG создал базу и роль `otp_srv` без superuser; Database applied=true,
+  `dev-platform` Synced/Healthy. Другие базы и credentials не менялись.
+- [CI 49028563906](https://github.com/sellgar/sellgar.otp.service/actions/runs/49028563906)
+  завершён success на attempt 2. Первый migrate успел запуститься до согласования
+  роли и получил authentication failed. Ожидание завершено отменой, затем повторены
+  только незавершённые jobs с тем же source и опубликованными образами.
+- Source `656fee27bbabc55ad1709ee34f12465dfd06c301`, application digest
+  `sha256:a92cc4ba228a863dcf6eb72e0a630eec7eb22049d75db7b9707523298f4d8ee5`,
+  release `49028563906-2`. Deployment 1/1, source annotation и image совпадают с CI.
+- Применена `CreateOtp1797110000000`; таблицы `otp_challenges`, `otp_recipients`
+  и служебная `migrations` находятся в `otp_srv`. Из runtime подтверждены
+  current_database/current_user `otp_srv`, HTTP `/health` 200 и read-only RMQ
+  `otp.verify` со случайным неизвестным requestId → `not_found`.
+- В репозитории включена release immutability для стандартного production
+  workflow. Сохранение защиты веток запросило GitHub Confirm access;
+  до подтверждения владельцем наличие защиты не заявляется.
+
+В dev теперь 15 приложений под Helm CI. Доставка кодов и интеграция регистрации
+остаются отдельными задачами.
