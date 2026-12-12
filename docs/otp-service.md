@@ -57,8 +57,11 @@ production workflow сохранён; готовность dev не означа
   current_database/current_user `otp_srv`, HTTP `/health` 200 и read-only RMQ
   `otp.verify` со случайным неизвестным requestId → `not_found`.
 - В репозитории включена release immutability для стандартного production
-  workflow. Сохранение защиты веток запросило GitHub Confirm access;
-  до подтверждения владельцем наличие защиты не заявляется.
+  workflow. После подтверждения GitHub Confirm access владельцем сохранена
+  защита обеих веток `development` и `master`: PR с одним approval, force push
+  и удаление запрещены. Стандартное исключение администратора для PR сохранено,
+  как в существующем процессе публикации. Наличие обоих правил и параметры
+  сохранённого development проверены через GitHub UI.
 
 В dev теперь 15 приложений под Helm CI. Доставка кодов и интеграция регистрации
 остаются отдельными задачами.
