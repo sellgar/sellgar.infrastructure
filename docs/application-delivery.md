@@ -24,6 +24,7 @@
 | Order | order-service | да |
 | Payment (тестовая интеграция) | payment-service | да |
 | OTP | otp-service | да |
+| Fulfillment (справочники и Shop projection) | fulfillment-service | да |
 | File | file-service | да |
 | Socket gateway | socket-gateway | да: события и cursors в PostgreSQL |
 | Media | media-service | нет |
@@ -38,6 +39,11 @@ Order (`order-service`) и Payment (`payment-service`) добавлены 28 н�
 [checkout-services.md](checkout-services.md).
 OTP добавлен 13 декабря 2026: полный dev CI, миграция, readiness и RMQ проверены.
 Теперь подтверждены 15 приложений: [otp-service.md](otp-service.md).
+
+Fulfillment добавлен 19 декабря 2026: полный dev CI, три миграции, readiness,
+bootstrap Shop и RMQ проверены. Теперь доставляются 16 приложений:
+[fulfillment-service.md](fulfillment-service.md). Исполнение Order/Store и формы
+справочников ещё не подключены.
 
 Build, tests и publication работают на GitHub-hosted runners. Каждый репозиторий
 имеет Docker targets `application` и `tests`; только приложения с БД имеют `migration`.

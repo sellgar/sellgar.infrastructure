@@ -50,18 +50,35 @@ Application Helm values/ConfigMap принадлежат сервису; Argo CD
   source `2289613dcbc5b3e34d3be3415f01af14b311f094`, ready 1/1.
 - Фактические source annotations и образы Kubernetes совпадают с результатами CI.
   Админка `/sign-in` отвечает 200; `/api/admin/v1/fulfillment/methods` без сессии
-  возвращает 401. Авторизованный browser smoke не выполнялся: в браузере нет
-  административной сессии.
+  возвращает 401. Авторизованный HTTP smoke пока не подтверждён: при прямой навигации
+  на API URL браузер показывает PWA со страницей «Страница не найдена». Это не результат
+  HTTP-запроса формы; административных форм Fulfillment пока нет.
 - Fulfillment source `64b626db8600fe7c6b82d4b14f627d97801d9ab1`:
-  [CI, attempt 2](https://github.com/sellgar/sellgar.fulfillment.service/actions/runs/50502021317).
-  Unit, build и publish прошли. Первая публикация завершилась `registry: denied`;
+  [CI success, attempt 2](https://github.com/sellgar/sellgar.fulfillment.service/actions/runs/50502021317).
+  Unit, build, publish, migrate и deploy прошли. Первая публикация завершилась `registry: denied`;
   связь пакета с репозиторием и его Actions Admin access были корректны,
   повтор прошёл без изменения source или permissions. Причина первого отказа
   не установлена.
-- Миграция Fulfillment ожидает runner: существующая group `Default` допускает
-  15 selected repositories, новый репозиторий ещё не добавлен. Изменение доступа
-  предложено пользователю отдельно; без подтверждения оно не выполнено.
-  Fulfillment пока не развёрнут, live health/bootstrap не проверены.
+- Пользователь отдельно подтвердил добавление Fulfillment к разрешённым репозиториям
+  dev runner. Group `Default` теперь содержит 16 selected repositories; прежние 15,
+  ограничения public repositories/workflows и существующий runner сохранены.
+  Ожидавшая миграция продолжилась автоматически, повтор CI не потребовался.
+- Migration Job успешно применила три миграции: `FulfillmentFoundation1797630000000`,
+  `ReceivingOptions1797630001000`, `ProjectionRecoveryScheduling1797630002000`.
+  В runtime `current_database()` и `current_user` — `fulfillment_srv`.
+- Deployment `fulfillment-service` ready 1/1, pod без рестартов; фактический image ID
+  соответствует digest CI. `/health` возвращает 200 и
+  `{ service: 'fulfillment_srv', status: 'ok' }`.
+- Через настоящий RMQ проверены `fulfillment.deliveryMethod.list` (pickup/shipping),
+  `fulfillment.carrier.list` и `shop.getAll`. Проекция единственного магазина
+  совпадает с источником по UUID и версии; действующих адресов у магазина 0,
+  unresolved sync_issue — 0. Проверка полей адресов на dev с непустыми данными
+  не выполнялась; изменения адресов покрыты изолированным HTTP/RMQ/SQL smoke.
+- Из опубликованного Shop outbox взято настоящее schema-v3 событие. Его минимальный
+  снимок дважды доставлен только в event queue Fulfillment: одна inbox-строка,
+  status ignored, версия проекции не изменилась. Это проверка приёма события и
+  повтора после bootstrap, без изменения магазина и публикации другим consumers.
+- Бизнес-данные и заказы не очищались, credentials не ротировались.
 - Защита веток `development` и `master` нового репозитория сохранена:
   PR и одно approval, force push и deletion запрещены; существующий admin bypass
   соответствует принятому workflow. Ограничения запуска внешних contributors
@@ -74,7 +91,11 @@ Application Helm values/ConfigMap принадлежат сервису; Argo CD
 | Shop | `ghcr.io/sellgar/sellgar.shop.service` | `sha256:fd2df3d9fc479f687f11dd52dac9869ce8baa9ccf16eb777a46ed10b751718de` |
 | Admin Gateway | `ghcr.io/sellgar/sellgar.admin.gateway` | `sha256:0a9bd1477f797f4a481e9ba0491def6b9e36e4af691d8dae557ce77ecb44439e` |
 | Admin UI | `ghcr.io/sellgar/sellgar.ui.admin` | `sha256:395dbc47eb6ab67484b912a51686bce99967ff985463dde52ae12aadf711896a` |
+| Fulfillment application | `ghcr.io/sellgar/sellgar.fulfillment.service` | `sha256:393a148700ff9f431420033b9f87d710118667969b142add535df8e9eed761a8` |
+| Fulfillment migration | `ghcr.io/sellgar/sellgar.fulfillment.service` | `sha256:a63c868468bb09ff8737ad91b015878c44db4293980ed1c75fcf93a4a643be83` |
 
-После разрешения доступа runner необходимо дождаться migrate/deploy success,
-проверить Fulfillment digest/readiness, три миграции, bootstrap и Shop projection.
-Само наличие образов и подготовленной БД не означает готовый rollout.
+Задача №1 — dev-деплой текущего сервиса — завершена: CI success, миграции, digest,
+readiness, bootstrap, внутренний API и event consumer проверены на VM.
+Следующая отдельная задача — формы справочников и их авторизованный HTTP-сценарий.
+Полное исполнение Order/Store и покупательская история ещё не реализованы;
+завершение этого rollout не означает завершение всей разработки Fulfillment.
