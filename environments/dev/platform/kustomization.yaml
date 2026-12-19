@@ -11,6 +11,7 @@ resources:
 - seaweedfs-s3-config.yaml
 - cart-database.yaml
 - order-database.yaml
+- fulfillment-database.yaml
 - payment-database.yaml
 - otp-database.yaml
 - file-database.yaml

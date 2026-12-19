@@ -50,6 +50,12 @@ spec:
       superuser: false
       passwordSecret:
         name: order-database
+    - name: fulfillment_srv
+      ensure: present
+      login: true
+      superuser: false
+      passwordSecret:
+        name: fulfillment-database
     - name: payment_srv
       ensure: present
       login: true
